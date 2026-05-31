@@ -1,0 +1,244 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&family=Tajawal:wght@300;400;500;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-primary: #FF5A1F;
+  --color-secondary: #F5F5F5;
+  --color-brand-orange: #FF5A1F;
+  --color-brand-gray: #F5F5F5;
+  --color-text-main: #1F1F1F;
+  --color-text-muted: #777777;
+  --color-border-main: #E5E5E5;
+
+  --shadow-soft: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased text-neutral-900;
+    direction: rtl;
+    text-align: right;
+  }
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+  transition: all 0.3s;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #FF5A1F;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.animate-shake {
+  animation: shake 0.2s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Dynamic Brand Color & Mode Mappings */
+:root {
+  --color-brand-orange: #FF5A1F;
+  --brand-orange: #FF5A1F;
+}
+
+/* Connect Tailwind utility classes directly to our CSS variables for live accent color switches */
+.bg-brand-orange {
+  background-color: var(--color-brand-orange) !important;
+}
+.text-brand-orange {
+  color: var(--color-brand-orange) !important;
+}
+.border-brand-orange {
+  border-color: var(--color-brand-orange) !important;
+}
+.shadow-brand-orange\/20 {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-brand-orange) 20%, transparent) !important;
+}
+.shadow-brand-orange\/15 {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-brand-orange) 15%, transparent) !important;
+}
+.bg-brand-orange\/10 {
+  background-color: color-mix(in srgb, var(--color-brand-orange) 10%, transparent) !important;
+}
+.bg-brand-orange\/5 {
+  background-color: color-mix(in srgb, var(--color-brand-orange) 5%, transparent) !important;
+}
+.border-brand-orange\/30 {
+  border-color: color-mix(in srgb, var(--color-brand-orange) 30%, transparent) !important;
+}
+.hover\:bg-brand-orange\/90:hover {
+  background-color: var(--color-brand-orange) !important;
+  opacity: 0.95;
+}
+.focus\:ring-brand-orange\/30:focus {
+  --tw-ring-color: color-mix(in srgb, var(--color-brand-orange) 30%, transparent) !important;
+  border-color: var(--color-brand-orange) !important;
+}
+.focus\:border-brand-orange:focus {
+  border-color: var(--color-brand-orange) !important;
+}
+
+/* CSS Scrollbar Accent Color */
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-orange) !important;
+}
+
+/* Master Dark Theme Overrides for Back-office System & Admin Dashboards */
+html.dark, .dark {
+  --color-brand-gray: #0D0D14;
+  --color-secondary: #161622;
+  --color-text-main: #F1F5F9;
+  --color-text-muted: #94A3B8;
+  --color-border-main: #272737;
+  color-scheme: dark;
+}
+
+html.dark body, .dark body {
+  background-color: #0D0D14 !important;
+  color: #F1F5F9 !important;
+}
+
+/* Background class overrides */
+html.dark .bg-brand-gray, .dark .bg-brand-gray {
+  background-color: #0D0D14 !important;
+}
+html.dark .bg-white, .dark .bg-white {
+  background-color: #151521 !important;
+}
+html.dark .bg-neutral-50, .dark .bg-neutral-50 {
+  background-color: #1E1E2C !important;
+}
+html.dark .bg-neutral-100, .dark .bg-neutral-100 {
+  background-color: #1C1C29 !important;
+}
+html.dark .bg-slate-50, .dark .bg-slate-50 {
+  background-color: #1E1E2C !important;
+}
+html.dark .bg-[#F9FAFB], .dark .bg-[#F9FAFB] {
+  background-color: #1E1E2C !important;
+}
+
+/* Aside / Sidebar overrides */
+html.dark aside, .dark aside, html.dark .bg-brand-gray.border-l, .dark .bg-brand-gray.border-l {
+  background-color: #090910 !important;
+  border-color: #1E1E2A !important;
+}
+
+/* Text overrides */
+html.dark .text-neutral-900, .dark .text-neutral-900,
+html.dark .text-neutral-850, .dark .text-neutral-850,
+html.dark .text-neutral-800, .dark .text-neutral-800,
+html.dark .text-text-main, .dark .text-text-main {
+  color: #F1F5F9 !important;
+}
+html.dark .text-neutral-500, .dark .text-neutral-500,
+html.dark .text-neutral-400, .dark .text-neutral-400,
+html.dark .text-text-muted, .dark .text-text-muted {
+  color: #94A3B8 !important;
+}
+html.dark .text-neutral-700, .dark .text-neutral-700,
+html.dark .text-neutral-600, .dark .text-neutral-600 {
+  color: #CBD5E1 !important;
+}
+
+/* Borders and lines */
+html.dark .border-neutral-100, .dark .border-neutral-100,
+html.dark .border-neutral-150, .dark .border-neutral-150,
+html.dark .border-neutral-200, .dark .border-neutral-200,
+html.dark .border-border-main, .dark .border-border-main {
+  border-color: #242435 !important;
+}
+html.dark .divide-neutral-100 > * + *, .dark .divide-neutral-100 > * + *,
+html.dark .divide-neutral-150 > * + *, .dark .divide-neutral-150 > * + *,
+html.dark .divide-y > * + *, .dark .divide-y > * + * {
+  border-color: #242435 !important;
+}
+
+/* Interactive form inputs */
+html.dark input, .dark input,
+html.dark select, .dark select,
+html.dark textarea, .dark textarea {
+  background-color: #1C1C2A !important;
+  color: #F1F5F9 !important;
+  border-color: #27273C !important;
+}
+html.dark input:focus, .dark input:focus,
+html.dark select:focus, .dark select:focus {
+  border-color: var(--color-brand-orange) !important;
+}
+
+/* Tables style */
+html.dark th, .dark th {
+  background-color: #181826 !important;
+  color: #94A3B8 !important;
+  border-color: #242435 !important;
+}
+html.dark td, .dark td {
+  border-color: #242435 !important;
+}
+
+/* Support charts in dark mode */
+html.dark .recharts-cartesian-grid-horizontal line, .dark .recharts-cartesian-grid-horizontal line,
+html.dark .recharts-cartesian-grid-vertical line, .dark .recharts-cartesian-grid-vertical line {
+  stroke: #2E2E41 !important;
+}
+html.dark .recharts-text, .dark .recharts-text {
+  fill: #94A3B8 !important;
+}
+html.dark .recharts-legend-item-text, .dark .recharts-legend-item-text {
+  color: #F1F5F9 !important;
+}
+html.dark .recharts-default-tooltip, .dark .recharts-default-tooltip {
+  background-color: #171725 !important;
+  border-color: #2D2D44 !important;
+  color: #F1F5F9 !important;
+}
+
+/* Hover background in tables/lists */
+html.dark .hover\:bg-neutral-50\/50:hover, .dark .hover\:bg-neutral-50\/50:hover,
+html.dark .hover\:bg-neutral-50:hover, .dark .hover\:bg-neutral-50:hover {
+  background-color: #1D1D2B !important;
+}
+
+/* Status markers and badges */
+html.dark .bg-emerald-50, .dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.1) !important;
+}
+html.dark .bg-rose-50, .dark .bg-rose-50 {
+  background-color: rgba(239, 68, 68, 0.1) !important;
+}
+html.dark .bg-amber-50, .dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.1) !important;
+}

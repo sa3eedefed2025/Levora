@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- HELPERS (Phase 3) ---
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    
+    function getRestaurant(restId) {
+      return get(/databases/$(database)/documents/restaurants/$(restId)).data;
+    }
+
+    function isRestaurantOwner(restId) {
+      return isSignedIn() && getRestaurant(restId).ownerId == request.auth.uid;
+    }
+
+    // --- GLOBAL DENY (Pillar 0) ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- USERS ---
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- RESTAURANTS ---
+    match /restaurants/{restId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() && incoming().ownerId == request.auth.uid;
+      allow update, delete: if isRestaurantOwner(restId);
+    }
+
+    // Items, Categories, Staff, Offers, Orders (Sub-collections)
+    match /restaurants/{restId}/{collectionName}/{docId} {
+      allow read: if (collectionName in ['items', 'categories', 'offers', 'orders']) || isRestaurantOwner(restId);
+      allow write: if isRestaurantOwner(restId);
+    }
+
+    // --- POS SYSTEM (Pillar 8: Secure List Queries) ---
+
+    // Tables
+    match /pos_tables/{tableId} {
+      allow read: if isSignedIn() && isRestaurantOwner(resource.data.restaurantId);
+      allow create: if isSignedIn() && isRestaurantOwner(incoming().restaurantId);
+      allow update: if isSignedIn() && isRestaurantOwner(existing().restaurantId);
+      allow delete: if isSignedIn() && isRestaurantOwner(existing().restaurantId);
+    }
+
+    // Orders
+    match /pos_orders/{orderId} {
+      allow read: if isSignedIn() && isRestaurantOwner(resource.data.restaurantId);
+      allow create: if isSignedIn() && isRestaurantOwner(incoming().restaurantId);
+      allow update: if isSignedIn() && isRestaurantOwner(existing().restaurantId);
+      allow delete: if isSignedIn() && isRestaurantOwner(existing().restaurantId);
+    }
+
+    // --- GLOBAL COLLECTIONS ---
+    match /plans/{planId} { allow read: if true; }
+    match /subscriptions/{subId} { 
+      allow read: if isSignedIn() && (resource.data.restaurantId == request.auth.uid || isRestaurantOwner(resource.data.restaurantId));
+    }
+    match /payments/{paymentId} {
+      allow read: if isSignedIn() && isRestaurantOwner(resource.data.restaurantId);
+    }
+    match /coupons/{couponId} {
+      allow read: if isSignedIn();
+    }
+  }
+}

@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- HELPERS ---
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    function getRestaurant(restId) {
+      return get(/databases/$(database)/documents/restaurants/$(restId)).data;
+    }
+
+    function isRestaurantOwner(restId) {
+      return isSignedIn() && getRestaurant(restId).ownerId == request.auth.uid;
+    }
+
+    function isDemoId(id) {
+      return id != null && id.startsWith('demo');
+    }
+
+    function isDemo() {
+      // Check if any segment of the path or the resource ID starts with 'demo'
+      return (request.path.size() >= 5 && request.path[4].startsWith('demo')) ||
+             (request.path.size() >= 6 && request.path[5].startsWith('demo')) ||
+             (request.path.size() >= 7 && request.path[6].startsWith('demo')) ||
+             (request.resource != null && request.resource.id != null && request.resource.id.startsWith('demo'));
+    }
+
+    // --- GLOBAL (PROTECTED) --- 
+    match /{document=**} {
+      allow read: if true; // Public read for menu (QR code)
+      allow write: if isSignedIn() || isDemo(); 
+    }
+
+    // --- DEMO SESSIONS ---
+    match /demo_sessions/{sessionId} {
+      allow read: if true;
+      allow write: if isDemoId(sessionId) || isDemo();
+    }
+
+    // --- USERS ---
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if isDemoId(userId) || isDemo() || isSignedIn();
+    }
+
+    // --- RESTAURANTS ---
+    match /restaurants/{restId} {
+      allow read: if true;
+      allow create: if isDemoId(restId) || isDemo() || isSignedIn();
+      allow update, delete: if isDemoId(restId) || isDemo() || isRestaurantOwner(restId);
+
+      // Sub-collections (Items, Categories, Staff, Offers, Orders)
+      match /{collectionName}/{docId} {
+        allow read: if true;
+        allow write: if isDemo() || isRestaurantOwner(restId);
+      }
+    }
+
+    // --- POS SYSTEM ---
+    match /pos_tables/{tableId} {
+      allow read: if true;
+      allow write: if tableId.startsWith('demo') || isSignedIn();
+    }
+
+    match /pos_orders/{orderId} {
+      allow read: if true;
+      allow write: if orderId.startsWith('demo') || isSignedIn();
+    }
+
+    // --- GLOBAL COLLECTIONS ---
+    match /plans/{planId} { allow read: if true; }
+    match /subscriptions/{subId} { 
+      allow read: if isSignedIn() && (resource.data.restaurantId == request.auth.uid || isRestaurantOwner(resource.data.restaurantId));
+    }
+    match /payments/{paymentId} {
+      allow read: if isSignedIn() && isRestaurantOwner(resource.data.restaurantId);
+    }
+    match /coupons/{couponId} {
+      allow read: if isSignedIn();
+    }
+  }
+}

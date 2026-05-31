@@ -1,0 +1,263 @@
+{
+  "entities": {
+    "restaurant": {
+      "title": "Restaurant",
+      "description": "Information about a restaurant",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "plan": { "type": "string", "enum": ["Standard"] },
+        "status": { "type": "string", "enum": ["Active", "Expired", "Suspended"] },
+        "theme": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "ownerId", "plan", "status"]
+    },
+    "staff": {
+      "title": "Staff Member",
+      "description": "Details of a restaurant staff member",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["waiter", "chef", "cashier", "manager"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "restaurantId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "role", "status", "restaurantId"]
+    },
+    "subscription": {
+      "title": "Subscription",
+      "description": "Subscription details for a restaurant",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "planId": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["active", "expired"] }
+      },
+      "required": ["restaurantId", "planId", "startDate", "expiryDate", "status"]
+    },
+    "payment": {
+      "title": "Payment",
+      "description": "Payment record for a restaurant",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "method": { "type": "string", "enum": ["Vodafone Cash", "InstaPay", "Stripe"] },
+        "status": { "type": "string", "enum": ["Paid", "Pending"] }
+      },
+      "required": ["restaurantId", "amount", "date", "method", "status"]
+    },
+    "plan": {
+      "title": "Plan",
+      "description": "Subscription plan definition",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "priceMonthly": { "type": "number" },
+        "priceYearly": { "type": "number" },
+        "features": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["name", "priceMonthly", "priceYearly", "features"]
+    },
+    "coupon": {
+      "title": "Coupon",
+      "description": "Discount coupon for subscriptions",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "type": { "type": "string", "enum": ["percentage", "fixed"] },
+        "value": { "type": "number" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "usageLimit": { "type": "number" },
+        "usageCount": { "type": "number" }
+      },
+      "required": ["code", "type", "value", "expiryDate", "usageLimit"]
+    },
+    "offer": {
+      "title": "Restaurant Offer",
+      "description": "Dynamic marketing offer for restaurant customers",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["percentage", "fixed", "free_item", "custom"] },
+        "value": { "type": "number" },
+        "trigger": { "type": "string", "enum": ["first_time", "returning", "favorite_item", "manual", "product"] },
+        "active": { "type": "boolean" },
+        "productId": { "type": "string" },
+        "startAt": { "type": "string", "format": "date-time" },
+        "endAt": { "type": "string", "format": "date-time" },
+        "priority": { "type": "number" },
+        "targetItem": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "type", "trigger", "active"]
+    },
+    "product": {
+      "title": "Product",
+      "description": "Menu item",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "price": { "type": "number" },
+        "status": { "type": "string", "enum": ["available", "sold_out"] }
+      },
+      "required": ["restaurantId", "categoryId", "nameEn", "nameAr", "price", "status"]
+    },
+    "category": {
+      "title": "Category",
+      "description": "Menu category",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["restaurantId", "nameEn", "nameAr", "order", "isActive"]
+    },
+    "order": {
+      "title": "Order",
+      "description": "Customer order",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "preparing", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["restaurantId", "total", "status", "createdAt"]
+    },
+    "pos_table": {
+      "title": "POS Table",
+      "description": "Table management for POS system",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "number": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "occupied"] },
+        "activeOrderId": { "type": "string" },
+        "type": { "type": "string", "enum": ["table", "ps", "room"] }
+      },
+      "required": ["restaurantId", "number", "status"]
+    },
+    "pos_order": {
+      "title": "POS Order",
+      "description": "Bill/Invoice for a table session",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "tableId": { "type": "string" },
+        "tableNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "completed", "cancelled"] },
+        "total": { "type": "number" },
+        "items": { "type": "array" },
+        "sessions": { "type": "array" }
+      },
+      "required": ["restaurantId", "tableId", "status", "total"]
+    },
+    "customer": {
+      "title": "Customer",
+      "description": "Customer information for delivery and loyalty",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "secondaryPhone": { "type": "string" },
+        "address": { "type": "string" },
+        "secondaryAddress": { "type": "string" },
+        "totalOrders": { "type": "number" },
+        "lastOrderAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["restaurantId", "name", "phone"]
+    }
+  },
+  "firestore": {
+    "/restaurants/{restaurantId}": {
+      "schema": "restaurant",
+      "description": "The root document for a restaurant"
+    },
+    "/restaurants/{restaurantId}/staff/{staffId}": {
+      "schema": "staff",
+      "description": "Staff members associated with the restaurant"
+    },
+    "/restaurants/{restaurantId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/product" },
+      "description": "Menu items for the restaurant"
+    },
+    "/restaurants/{restaurantId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/category" },
+      "description": "Menu categories for the restaurant"
+    },
+    "/restaurants/{restaurantId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/order" },
+      "description": "Orders for the restaurant"
+    },
+    "/restaurants/{restaurantId}/offers/{offerId}": {
+      "schema": "offer",
+      "description": "Dynamic marketing offers for the restaurant customers"
+    },
+    "/restaurants/{restaurantId}/customers/{customerId}": {
+      "schema": "customer",
+      "description": "Customer database for the restaurant"
+    },
+    "/pos_tables/{tableId}": {
+      "schema": "pos_table",
+      "description": "Tables for the POS system"
+    },
+    "/pos_orders/{orderId}": {
+      "schema": "pos_order",
+      "description": "Orders for the POS system"
+    },
+    "/subscriptions/{subId}": {
+      "schema": "subscription",
+      "description": "Global subscriptions collection"
+    },
+    "/payments/{paymentId}": {
+      "schema": "payment",
+      "description": "Global payments collection"
+    },
+    "/plans/{planId}": {
+      "schema": "plan",
+      "description": "Subscription plans definition"
+    },
+    "/coupons/{couponId}": {
+      "schema": "coupon",
+      "description": "Promotional discount codes"
+    },
+    "/menuTemplates/{templateId}": {
+      "schema": "object",
+      "description": "Global menu templates for seeding new restaurants"
+    },
+    "/menuTemplates/{templateId}/categories/{categoryId}": {
+      "schema": "category",
+      "description": "Template categories"
+    },
+    "/menuTemplates/{templateId}/products/{productId}": {
+      "schema": "product",
+      "description": "Template products"
+    },
+    "/landing_settings/{settingsId}": {
+      "schema": "object",
+      "description": "Landing page draft and published configurations"
+    },
+    "/landing_history/{historyId}": {
+      "schema": "object",
+      "description": "Restorable backup history versions of the landing page configuration"
+    }
+  }
+}

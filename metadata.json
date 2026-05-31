@@ -1,0 +1,6 @@
+{
+  "name": "Levora SaaS - Management",
+  "description": "نظام منيو مطاعم وكافيهات عصري ومتكامل - Elegant & Classic Restaurant Menu POS System",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
